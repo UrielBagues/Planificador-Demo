@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de objetivos Bagués</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Fuente -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --magenta:#ff0056;
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --shadow: 0 14px 40px rgba(17,24,39,.10);
+      --radius2:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Lato",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow:hidden;
+    }
+    .topbar{
+      background: #fff;
+      border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:10;
+    }
+    .topbar-accent{height:6px;background:var(--magenta)}
+    .topbar-inner{
+      max-width:none;
+      margin:0 auto;
+      padding:14px 28px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      width:100%;
+    }
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{height:36px; width:auto; object-fit:contain;}
+    .brand h1{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.8px;
+      text-transform:uppercase;
+      font-weight:900;
+    }
+    .brand p{
+      margin:2px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      font-weight:900;
+      color:#374151;
+      margin-top:10px;
+    }
+    input{
+      width:100%;
+      padding:10px 12px;
+      margin-top:6px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-family:inherit;
+      font-size:13px;
+      outline:none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    input:focus{
+      border-color: rgba(255,0,86,.55);
+      box-shadow: 0 0 0 4px rgba(255,0,86,.10);
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:16px;
+      font-weight:700;
+      padding:10px 0;
+      border-bottom:1px dashed #eef2f7;
+    }
+    .row:last-child{border-bottom:none}
+    .row .k{color:var(--muted); font-weight:800; font-size:15px;}
+    .row .v{font-weight:900; font-size:17px;}
+
+    .softbox{
+      background:#f9fafb;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:12px;
+      margin-top:12px;
+    }
+    .hint{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:800;
+      margin-top:6px;
+      line-height:1.35;
+    }
+
+    /* ======= DEMO EVENTO LED FULLSCREEN ======= */
+    .demo-wrap{
+      width:100vw;
+      height: calc(100vh - 74px);
+      padding:18px 28px 22px;
+    }
+    .demo-top{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin: 0 0 14px;
+    }
+    .demo-cats{display:flex; gap:10px; flex-wrap:wrap;}
+    .btnBig{
+      border:none;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:14px 20px;
+      font-weight:900;
+      letter-spacing:.4px;
+      cursor:pointer;
+      font-size:18px;
+    }
+    .btnBig.active{
+      background: var(--magenta);
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(255,0,86,.28);
+      border-color: rgba(255,0,86,.22);
+    }
+    .demo-docs{display:flex; gap:10px; align-items:center;}
+    .iconBtn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:14px;
+      padding:10px 14px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:14px;
+    }
+
+    .demo-mult{display:flex; gap:10px; margin-top:12px;}
+    .pill2{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:999px;
+      padding:12px 16px;
+      cursor:pointer;
+      font-weight:900;
+      font-size:16px;
+    }
+    .pill2.active{
+      background: var(--magenta);
+      color:#fff;
+      border-color: rgba(255,0,86,.25);
+      box-shadow: 0 14px 30px rgba(255,0,86,.20);
+    }
+
+    .demo-grid{
+      display:grid;
+      grid-template-columns: minmax(360px, 0.95fr) minmax(520px, 1.6fr) minmax(360px, 0.95fr);
+      gap:22px;
+      align-items:stretch;
+      height: calc(100% - 64px);
+    }
+    .demo-card{
+      background: var(--card);
+      border:0;
+      border-radius:24px;
+      box-shadow: none;
+      padding:22px;
+      overflow:hidden;
+    }
+
+    .demo-title{
+      font-size:16px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      margin:0 0 8px;
+    }
+    .demo-levels{display:flex; gap:14px; flex-wrap:wrap;}
+    .demo-copy{
+      font-size:20px;
+      font-weight:900;
+      line-height:1.2;
+      color:#111827;
+      margin:0 0 12px;
+      max-width: 70ch;
+    }
+    .demo-total{
+      font-size: clamp(64px, 6.2vw, 110px);
+      font-weight:900;
+      letter-spacing:-1px;
+      color: var(--magenta);
+      margin: 12px 0 10px;
+      line-height:1.05;
+    }
+    .demo-sub{margin-top:10px; font-size:20px; font-weight:800; color:#111827;}
+    .muted2{ color: var(--muted); font-weight:800; }
+
+    .break{margin-top:14px; display:grid; grid-template-columns: 1fr; gap:10px; overflow:auto; max-height: 52vh;}
+    .break .row{border-bottom:none; background:#f9fafb; border:1px solid var(--border); border-radius:16px; padding:12px 12px;}
+
+    #demoEstructura{ overflow:auto; max-height: 38vh; }
+
+    .est-title{
+      font-size:14px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      margin-bottom:8px;
+    }
+    .est-row{
+      font-size:18px;
+      font-weight:900;
+      padding:6px 0;
+      border-bottom:1px dashed #e5e7eb;
+    }
+    .est-row:last-child{ border-bottom:none; }
+    .est-total{
+      margin-top:10px;
+      font-size:20px;
+      font-weight:900;
+      color:#111827;
+    }
+
+    /* Modals */
+    .modal{
+      position:fixed;
+      inset:0;
+      background: rgba(17,24,39,.65);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      z-index:50;
+    }
+    .modal .box{
+      width:min(1100px, 96vw);
+      height:min(86vh, 820px);
+      background:#fff;
+      border-radius:22px;
+      border:1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0,0,0,.25);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    .modal .head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 14px;
+      border-bottom:1px solid var(--border);
+    }
+    .modal .head .h{font-weight:900; letter-spacing:.4px;}
+    .modal iframe{border:none; width:100%; height:100%;}
+    .modal.hidden{ display:none; }
+
+    /* Impact glow */
+    .impactGlow{
+      text-shadow: 0 0 0 rgba(255,0,86,0);
+      animation: impactGlow .65s ease-out;
+    }
+    @keyframes impactGlow{
+      0%   { transform: translateY(2px) scale(0.985); text-shadow: 0 0 0 rgba(255,0,86,0); filter:saturate(1); }
+      35%  { transform: translateY(-1px) scale(1.05); text-shadow: 0 0 34px rgba(255,0,86,.65); filter:saturate(1.15); }
+      100% { transform: translateY(0) scale(1.0); text-shadow: 0 0 0 rgba(255,0,86,0); filter:saturate(1); }
+    }
+
+    /* Clean mode */
+    body.clean .topbar{ display:none; }
+    body.clean .demo-wrap{ height: 100vh; }
+  </style>
+
+  <style>
+    .bono-stack{display:flex; flex-direction:column; align-items:flex-end;}
+    .bono-extra-text{font-size:12px; color:#6b7280; margin-top:6px; text-align:right; line-height:1.25;}
+  </style>
+
+
+<style>
+.est-warn{margin-top:8px;font-size:12px;line-height:1.35em;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;padding:8px 10px;border-radius:10px;text-align:left;}
+</style>
+
+<style>
+.warn{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.35em;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:700}
+.warn.hidden{display:none}
+</style>
+
+<style>
+.btnToggle{margin-top:10px;border-radius:14px;padding:10px 12px;border:1px solid #e5e7eb;background:#fff;font-weight:800;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btnToggle:hover{border-color:#d1d5db}
+.btnToggle.on{border-color:#f43f5e;background:#fff1f2;color:#be123c}
+.btnToggle.hidden{display:none}
+</style>
+
+<style>
+.bono-pts{color:#374151;font-weight:800}
+</style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-accent"></div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="logo" src="logo-bagues.png" alt="Bagués" />
+        <div>
+          <h1>Planificador de Ganancias</h1>
+          <p></p>
+        </div>
+      </div>
+      <div class="demo-docs">
+        <button id="btnModelo" class="iconBtn">Modelo Empresarial</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-wrap">
+    <div class="demo-top">
+      <div class="demo-cats">
+        <button class="btnBig active" data-cat="empr">Emprendedor</button>
+        <button class="btnBig" data-cat="emp">Empresario</button>
+        <button class="btnBig" data-cat="ment">Mentor</button>
+        <button class="btnBig" data-cat="emb">Emblema</button>
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <!-- IZQUIERDA -->
+      <div class="demo-card">
+        <div class="demo-title">Nivel</div>
+        <div id="demoLevels" class="demo-levels"></div>
+        <div class="hint" style="margin-top:10px">Tocá un nivel para mostrar el salto de ganancias. Ideal para pantalla LED.</div>
+
+        <div class="softbox" style="margin-top:14px">
+          <label for="inpObjetivo">¿Cuánto quiero ganar? (monto en $)</label>
+          <input id="inpObjetivo" inputmode="numeric" placeholder="Ej: 1500000" />
+          <div class="hint">Si completás este campo, el “Objetivo” deja de ser el promedio del modelo y pasa a ser tu número.</div>
+<label for="inpPrecioPunto" style="margin-top:12px">Precio del punto (editable)</label>
+          <input id="inpPrecioPunto" inputmode="numeric" placeholder="Ej: 12000" />
+          <div class="hint">Esto actualiza todos los cálculos (venta personal, equipo, bonos, etc.).</div>
+
+          <button id="btnResetObjetivo" class="iconBtn" style="margin-top:12px;width:100%">Volver a Ganancia modelo</button>
+        </div>
+      </div>
+
+      <!-- CENTRO -->
+      <div class="demo-card">
+        <div class="demo-title" id="demoNivel">Emprendedor Bronce</div>
+        <p class="demo-copy" id="demoCopy">Este es el ingreso promedio de un Emprendedor Bronce hoy</p>
+
+        <h2 class="demo-total" id="demoTotal" data-val="0">$0</h2>
+        <div id="demoWarn" class="warn hidden"></div>
+        <button id="btnNoPersonal" class="btnToggle hidden" type="button">
+          Sin venta personal: <span id="btnNoPersonalState">OFF</span>
+        </button>
+
+
+        <!-- ✅ Leyenda corta (1–2 renglones) -->
+<div class="softbox" style="margin-top:14px">
+          <div id="demoComo" style="font-size:18px;font-weight:900"></div>
+        </div>
+
+        <div id="demoEstructura" class="softbox" style="margin-top:14px"></div>
+      </div>
+
+      <!-- DERECHA -->
+      <div class="demo-card">
+        <div class="demo-title">Desglose de ganancias</div>
+        <div class="break">
+          <div class="row"><div class="k">Venta personal</div><div class="v" id="vPersonal">$0</div></div>
+          <div class="row"><div class="k">Equipo directo</div><div class="v" id="vEquipo">$0</div></div>
+          <div class="row"><div class="k">Bono Conquista</div><div class="v" id="vConquista">$0</div></div>
+          <div class="row"><div class="k" id="kN1">Bono N1</div><div class="v bono-stack" id="vN1"><div data-money>$0</div><div class="bono-extra-text bono-pts" id="ptsN1"></div><div class="bono-extra-text" id="txtN1">El Bono nivel 1 se calculó sobre la facturación a costo de tus Empresarios N1 (hijos), según el margen de tu nivel.</div></div></div>
+          <div class="row"><div class="k" id="kN2">Bono N2</div><div class="v bono-stack" id="vN2"><div data-money>$0</div><div class="bono-extra-text bono-pts" id="ptsN2"></div><div class="bono-extra-text" id="txtN2">Bono nivel 2 se calculó sobre la facturación a costo de tus Empresarios N2 (nietos), según el margen de tu nivel.</div></div></div>
+        </div>
+        <div class="hint" style="margin-top:10px">En Mentores y Emblemas, el foco está en liderazgo y bonos N1/N2.
+</div>
+
+<script>
+
+function formatoMoneda(n){
+  const v = Number(n||0);
+  return "$" + Math.round(v).toLocaleString("es-AR");
+}
+function parseNumeroInput(val){
+  const s = String(val||"").replace(/[^\d]/g,"");
+  return Number(s||0);
+}
+
+const NIVEL_LEYENDAS = {
+  empr_bronce: "Tu primer paso en el mundo del emprendimiento",
+  empr_plata: "Expandí tu círculo y aumentá tus ventas",
+  empr_oro: "Llevá tus metas a otro nivel",
+  empr_platino: "Tu primer equipo empieza a tomar forma",
+
+  emp_bronce: "Tu primera estructura de negocio",
+  emp_plata: "Crecé con más emprendedores en tu equipo",
+  emp_oro: "Consolidá tu negocio para el próximo nivel",
+
+  ment_plata: "El primer paso para ser mentor",
+  ment_oro: "Multiplicá el impacto de tu liderazgo",
+  ment_platino: "Tu equipo crece y tu red se fortalece",
+  ment_diamante: "Liderás un equipo consolidado de empresarios",
+
+  emb_oro: "Expandí tu red de empresarios mentores",
+  emb_platino: "Alcanzá una expansión sin precedentes",
+  emb_diamante: "Tu liderazgo se convierte en legado"
+};
+
+const NIVEL_ICONOS = {
+  empr_bronce:"Emprendedor bronce.png",
+  empr_plata:"Emprendedorplata.png",
+  empr_oro:"Emprendedororo.png",
+  empr_platino:"Emprendedorplatino.png",
+
+  emp_bronce:"Empresariobronce.png",
+  emp_plata:"Empresarioplata.png",
+  emp_oro:"Empresariooro.png",
+
+  ment_plata:"mentorplata.png",
+  ment_oro:"mentororo.png",
+  ment_platino:"mentorplatino.png",
+  ment_diamante:"mentordiamante.png",
+
+  emb_oro:"emblemaoro.png",
+  emb_platino:"emblemaplatino.png",
+  emb_diamante:"emblemadiamante.png"
+};
+const promediosModelo = {
+  empr_bronce: 20900,
+  empr_plata: 63800,
+  empr_oro: 137500,
+  empr_platino: 242000,
+  emp_bronce: 412000,
+  emp_plata: 626000,
+  emp_oro: 1090000,
+  ment_plata: 1975000,
+  ment_oro: 3244000,
+  ment_platino: 4275000,
+  ment_diamante: 8180000,
+  emb_oro: 15900000,
+  emb_platino: 20420000,
+  emb_diamante: 25670000
+};
+
+const indicadoresPorNivel = {
+  emb_platino:  { puntos:1300, empr:127, n1:20, ptsN1:12858, n2:91, ptsN2:42882 },
+  // ✅ FIX: Emblema Oro mínimo real (N2>=40)
+  emb_oro:      { puntos:1200, empr:86,  n1:15, ptsN1:6312,  n2:40, ptsN2:6759  },
+
+  ment_diamante:{ puntos:1100, empr:79,  n1:11, ptsN1:3211,  n2:8,  ptsN2:2132  },
+  ment_platino: { puntos:900,  empr:64,  n1:8,  ptsN1:2382,  n2:7,  ptsN2:1922  },
+  ment_oro:     { puntos:740,  empr:56,  n1:5,  ptsN1:1336,  n2:3,  ptsN2:778   },
+  ment_plata:   { puntos:650,  empr:46,  n1:2,  ptsN1:486,   n2:1,  ptsN2:250   },
+
+  emp_oro:      { puntos:380,  empr:28,  n1:1,  ptsN1:68,    n2:0,  ptsN2:0     },
+  emp_plata:    { puntos:200,  empr:18,  n1:0,  ptsN1:32,    n2:0,  ptsN2:0     },
+  emp_bronce:   { puntos:125,  empr:11,  n1:0,  ptsN1:8,     n2:0,  ptsN2:0     },
+
+  empr_platino: { puntos:70,   empr:3,   n1:0,  ptsN1:0,     n2:0,  ptsN2:0     },
+  empr_oro:     { puntos:35,   empr:1,   n1:0,  ptsN1:0,     n2:0,  ptsN2:0     },
+  empr_plata:   { puntos:17,   empr:0,   n1:0,  ptsN1:0,     n2:0,  ptsN2:0     },
+  empr_bronce:  { puntos:8,    empr:0,   n1:0,  ptsN1:0,     n2:0,  ptsN2:0     },
+
+  emb_diamante: { puntos:1400, empr:150, n1:25, ptsN1:16000, n2:110, ptsN2:50000 }
+};
+
+// ✅ Mínimos exigidos por modelo (solo fijamos el caso reportado)
+const MIN_COUNTS = {
+  emb_oro: { n2: 40 },
+};
+function applyMinCounts(levelKey, n1, n2){
+  const m = MIN_COUNTS[levelKey];
+  if (!m) return { n1, n2 };
+  return {
+    n1: Math.max(n1 || 0, m.n1 || 0),
+    n2: Math.max(n2 || 0, m.n2 || 0),
+  };
+}
+
+// ✅ Leyenda corta: de dónde sale el número (1–2 renglones)
+
+const nivelesConfig = {
+  emp_bronce: { nombre:"Empresario Bronce", tipo:"empresario", margen:80, bonoConquista:35000, personalFrac:0.20, minTotalPts:100, mixEquipo:{ bronce:20, plata:24, oro:25, platino:50 }, b1Pct:0, b2Pct:0 },
+  emp_plata:  { nombre:"Empresario Plata",  tipo:"empresario", margen:85, bonoConquista:50000, personalFrac:0.18, minTotalPts:150, mixEquipo:{ bronce:30, plata:36, oro:50, platino:75 }, b1Pct:2, b2Pct:0 },
+  emp_oro:    { nombre:"Empresario Oro",    tipo:"empresario", margen:90, bonoConquista:75000, personalFrac:0.15, minTotalPts:300, mixEquipo:{ bronce:40, plata:48, oro:75, platino:100 }, b1Pct:4, b2Pct:0 },
+
+  ment_plata:   { nombre:"Mentor Plata",   tipo:"mentor", margen:95,  bonoConquista:100000, personalFrac:0.10, minTotalPts:450, mixEquipo:{ bronce:60, plata:72, oro:100, platino:150 }, b1Pct:6, b2Pct:1.5 },
+  ment_oro:     { nombre:"Mentor Oro",     tipo:"mentor", margen:100, bonoConquista:100000, personalFrac:0.10, minTotalPts:450, mixEquipo:{ bronce:80, plata:96, oro:150, platino:170 }, b1Pct:7, b2Pct:2 },
+  ment_platino: { nombre:"Mentor Platino", tipo:"mentor", margen:100, bonoConquista:100000, personalFrac:0.10, minTotalPts:450, mixEquipo:{ bronce:90, plata:108, oro:170, platino:200 }, b1Pct:8, b2Pct:2.5 },
+  ment_diamante:{ nombre:"Mentor Diamante",tipo:"mentor", margen:100, bonoConquista:100000, personalFrac:0.10, minTotalPts:450, mixEquipo:{ bronce:100, plata:120, oro:180, platino:220 }, b1Pct:9, b2Pct:3 },
+
+  emb_oro:      { nombre:"Emblema Oro",     tipo:"emblema", margen:100, bonoConquista:100000, personalFrac:0.05, minTotalPts:450, mixEquipo:{ bronce:100, plata:120, oro:180, platino:220 }, b1Pct:10, b2Pct:5 },
+  emb_platino:  { nombre:"Emblema Platino", tipo:"emblema", margen:100, bonoConquista:100000, personalFrac:0.05, minTotalPts:450, mixEquipo:{ bronce:100, plata:120, oro:180, platino:220 }, b1Pct:10, b2Pct:5.5 },
+  emb_diamante: { nombre:"Emblema Diamante",tipo:"emblema", margen:100, bonoConquista:100000, personalFrac:0.05, minTotalPts:450, mixEquipo:{ bronce:100, plata:120, oro:180, platino:220 }, b1Pct:10, b2Pct:6 },
+};
+
+const pctPersonalVenta = {
+  emp_bronce: 44.44000,
+  emp_plata: 45.95000,
+  emp_oro: 47.37000,
+  ment_plata: 48.72000,
+  ment_oro: 50.00000,
+  ment_platino: 50.00000,
+  ment_diamante: 50.00000,
+  emb_oro: 50.00000,
+  emb_platino: 50.00000,
+  emb_diamante: 50.00000
+};
+const pctEquipo = {
+  // Emprendedores
+  empr_bronce: { bronce:0.00000, plata:0.00000, oro:0.00000, platino:0.00000 },
+  empr_plata:  { bronce:2.46314, plata:0.00000, oro:0.00000, platino:0.00000 },
+  empr_oro:    { bronce:6.91252, plata:4.44938, oro:0.00000, platino:0.00000 },
+  empr_platino:{ bronce:8.92867, plata:6.46553, oro:2.01615, platino:0.00000 },
+
+  // Empresarios
+  emp_bronce:  { bronce:15.86864, plata:13.40550, oro:8.95612,  platino:6.93997 },
+  emp_plata:   { bronce:17.37452, plata:12.61261, oro:10.46207, platino:8.44595 },
+  emp_oro:     { bronce:18.79699, plata:14.03509, oro:11.88455, platino:9.86842 },
+
+  // Mentores
+  ment_plata:  { bronce:20.14652, plata:15.38462, oro:13.23408, platino:11.21795 },
+  ment_oro:    { bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 },
+  ment_platino:{ bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 },
+  ment_diamante:{ bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 },
+
+  // Emblemas
+  emb_oro:     { bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 },
+  emb_platino: { bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 },
+  emb_diamante:{ bronce:21.42857, plata:16.66667, oro:14.51613, platino:12.50000 }
+};
+const pctPersonalEmpr = {
+  empr_bronce: 28.57136,
+  empr_plata: 31.03450,
+  empr_oro: 35.48388,
+  empr_platino: 37.50003
+};
+
+const DEFAULT_PRECIO_PUNTO = 12000;
+
+const DEMO_CATEGORIES = [
+  { key:"empr", label:"Emprendedor", levels:[
+    ["empr_bronce","Bronce"],
+    ["empr_plata","Plata"],
+    ["empr_oro","Oro"],
+    ["empr_platino","Platino"],
+  ]},
+  { key:"emp", label:"Empresario", levels:[
+    ["emp_bronce","Bronce"],
+    ["emp_plata","Plata"],
+    ["emp_oro","Oro"],
+  ]},
+  { key:"ment", label:"Mentor", levels:[
+    ["ment_plata","Plata"],
+    ["ment_oro","Oro"],
+    ["ment_platino","Platino"],
+    ["ment_diamante","Diamante"],
+  ]},
+  { key:"emb", label:"Emblema", levels:[
+    ["emb_oro","Oro"],
+    ["emb_platino","Platino"],
+    ["emb_diamante","Diamante"],
+  ]},
+];
+
+let state = {
+  catKey: "empr",
+  levelKey: "empr_bronce",
+  mult: 1.0,
+  precioPunto: DEFAULT_PRECIO_PUNTO,
+  objetivoManual: 0,
+  noPersonal: false
+};
+
+// ======= CÁLCULOS =======
+function calcEmpr(levelKey, objetivo, precioPunto){
+  const pct = (pctPersonalEmpr[levelKey]||0)/100;
+
+  // Base: ganancia por venta personal
+  const ptsPersonal = pct>0 ? Math.ceil(objetivo/(precioPunto*pct)) : 0;
+  const ganPersonal = ptsPersonal * precioPunto * pct;
+
+  // ✅ Emprendedor Platino: proyección ajustada al objetivo con mínimos del modelo
+  // Reglas:
+  // - Nunca por debajo del modelo (pts personales y mínimo 2 emprendedores)
+  // - Si el objetivo es mayor al modelo, ajustar para quedar lo más cerca posible del objetivo
+  // - Máximo 5 emprendedores; si requiere más, sugerir crecer a Empresario
+  if (levelKey === "empr_platino"){
+    const ind = indicadoresPorNivel[levelKey] || {puntos:70};
+    const ptsPersonalMin = Math.max(1, Number(ind.puntos||70)); // mínimos del modelo
+    const pctEqPlata = ((pctEquipo[levelKey]||{}).plata || 0)/100;
+
+    const objetivoModelo = (promediosModelo[levelKey]||0) || objetivo;
+    const objetivoTarget = (window.__allowDownscale ? objetivo : Math.max(objetivoModelo, objetivo)); // permitir debajo del modelo con advertencia
+
+    // Buscar la mejor combinación (2 a 5 emprendedores plata) que deje el total más cerca del objetivo
+    let best = null;
+    const cantMin = (window.__allowDownscale ? 0 : 2);
+    for (let cantPlata=cantMin; cantPlata<=5; cantPlata++){
+      const ptsEq = cantPlata * 12;
+      const ganEq = ptsEq * precioPunto * pctEqPlata;
+
+      // puntos personales necesarios para llegar al objetivo
+      const resto = Math.max(0, objetivoTarget - ganEq);
+      let ptsPers = Math.round(resto / (precioPunto * pct));
+
+      // respetar mínimo del modelo
+      ptsPers = window.__allowDownscale ? Math.max(0, ptsPers) : Math.max(ptsPersonalMin, ptsPers);
+
+      const ganPers = ptsPers * precioPunto * pct;
+      const total = ganPers + ganEq;
+
+      const diff = Math.abs(total - objetivoTarget);
+      if (!best || diff < best.diff){
+        best = { cantPlata, ptsPers, ptsEq, ganPers, ganEq, total, diff };
+      }
+    }
+
+    // Si incluso con 5 emprendedores no alcanza (objetivo muy alto), sugerir crecer a Empresario
+    // (Aquí no aumentamos emprendedores porque el máximo es 5)
+    let requerido = null;
+    let upgradeSuggest = false;
+    if (best){
+      // estimación requerida si se mantuviera proporción del mejor caso
+      const scaleEst = (objetivoTarget>0 && best.total>0) ? (objetivoTarget / best.total) : 1;
+      requerido = Math.ceil(best.cantPlata * scaleEst);
+      if (requerido > 5) upgradeSuggest = true;
+    }
+
+    return {
+      objetivo: objetivoTarget,
+      gananciaTotal: best ? best.total : objetivoTarget,
+      ventaPersonal: best ? best.ganPers : 0,
+      equipoDirecto: best ? best.ganEq : 0,
+      bonoConquista: 0,
+      bonoN1: 0,
+      bonoN2: 0,
+      puntosPersonal: best ? best.ptsPers : ptsPersonalMin,
+      puntosEquipo: best ? best.ptsEq : 24,
+      estructura: best ? { cant:{bronce:0,plata:best.cantPlata,oro:0,platino:0},
+                           pts:{bronce:0,plata:best.ptsEq,oro:0,platino:0},
+                           totalPts: best.ptsEq,
+                           totalEmpr: best.cantPlata,
+                           upgradeSuggest,
+                           requerido } : null,
+      upgradeSuggest,
+      requeridoEquipo: requerido,
+      diffObjetivo: (best ? best.diff : null),
+      n1:0,n2:0
+    };
+  }
+
+  return {
+    objetivo,
+    gananciaTotal: ganPersonal,
+    ventaPersonal: ganPersonal,
+    equipoDirecto: 0,
+    bonoConquista: 0,
+    bonoN1: 0,
+    bonoN2: 0,
+    puntosPersonal: ptsPersonal,
+    puntosEquipo: 0,
+    estructura: null,
+    n1:0,n2:0
+  };
+}
+
+function costoUnitarioDesdePublico(precioPublico, nivelKeyHijo){
+  const cfgHijo = nivelesConfig[nivelKeyHijo];
+  const margen = cfgHijo ? Number(cfgHijo.margen || 0) : 0;
+  const divisor = 1 + (margen/100);
+  if (!divisor) return 0;
+  return Number(precioPublico) / divisor;
+}
+
+function calcBonosDefaultModelo(nivelKeyPadre, precioPunto, sugerido){
+  const cfg = nivelesConfig[nivelKeyPadre];
+  const ind = indicadoresPorNivel[nivelKeyPadre] || null;
+
+  let n1 = sugerido?.n1 ?? ind?.n1 ?? 0;
+  let n2 = sugerido?.n2 ?? ind?.n2 ?? 0;
+
+  // ✅ aplicar mínimos del modelo (ej emb_oro n2>=40)
+  ({ n1, n2 } = applyMinCounts(nivelKeyPadre, n1, n2));
+
+  const ptsN1 = sugerido?.ptsN1 ?? ind?.ptsN1 ?? 0;
+  const ptsN2 = sugerido?.ptsN2 ?? ind?.ptsN2 ?? 0;
+
+  const nivelCostoN1 = "emp_plata";
+  const nivelCostoN2 = "emp_oro";
+
+  const costoN1 = costoUnitarioDesdePublico(precioPunto, nivelCostoN1);
+  const costoN2 = costoUnitarioDesdePublico(precioPunto, nivelCostoN2);
+
+  const factCostoN1 = ptsN1 * costoN1;
+  const factCostoN2 = ptsN2 * costoN2;
+
+  const bonoN1 = (Number(cfg.b1Pct||0)/100) * factCostoN1;
+  const bonoN2 = (Number(cfg.b2Pct||0)/100) * factCostoN2;
+
+  return { bonoN1, bonoN2, n1Count: n1, n2Count: n2, ptsN1, ptsN2 };
+}
+
+function distribuirEquipoDesdeIndicadores(nivelKey, puntosEquipoObjetivo){
+  const cfg = nivelesConfig[nivelKey];
+  const ind = indicadoresPorNivel[nivelKey];
+  if (!cfg) return null;
+
+
+  // Caso especial: Emprendedor Platino
+  // - El equipo directo sugerido escala con el objetivo, basado en Emprendedores Plata (12 pts c/u)
+  // - Máximo 5 Emprendedores Plata. Si se supera, se sugiere crecer a Empresario.
+  if (nivelKey === "empr_platino"){
+    const ptsMin = 12;
+    const requerido = Math.max(0, Math.ceil((puntosEquipoObjetivo||0)/ptsMin));
+    const cantPlata = Math.min(5, requerido);
+    const upgradeSuggest = (requerido > 5);
+
+    const cant = { bronce:0, plata:cantPlata, oro:0, platino:0 };
+  
+    if (!window.__allowDownscale){
+  // Enforce mínimo del modelo: nunca sugerir menos emprendedores que el indicador base
+    if (totalEmprTarget && totalEmpr < totalEmprTarget){
+      const factorUp = totalEmprTarget / Math.max(1,totalEmpr);
+      cant.bronce = Math.max(0, Math.round(cant.bronce*factorUp));
+      cant.plata  = Math.max(0, Math.round(cant.plata*factorUp));
+      cant.oro    = Math.max(0, Math.round(cant.oro*factorUp));
+      cant.platino= Math.max(0, Math.round(cant.platino*factorUp));
+      totalEmpr = cant.bronce+cant.plata+cant.oro+cant.platino;
+  
+      // Si por redondeo no llegamos, completar sumando Plata (mínimo 12 pts) hasta alcanzar el objetivo de emprendedores
+      while (totalEmpr < totalEmprTarget){
+        cant.plata += 1;
+        totalEmpr += 1;
+      }
+    }
+  
+  }
+  const pts = { bronce:0, plata:cantPlata*ptsMin, oro:0, platino:0 };
+    const totalPts = pts.plata;
+    const totalEmpr = cantPlata;
+    return { cant, pts, totalPts, totalEmpr, upgradeSuggest, requerido };
+  }
+
+  const totalEmprTarget = ind?.empr ?? null; // Indicador base: mínimo de emprendedores, no máximo
+
+  const mix = cfg.mixEquipo || { bronce:40, plata:48, oro:75, platino:100 };
+  const totalMixPts = (mix.bronce+mix.plata+mix.oro+mix.platino) || 1;
+
+  const puntosPorEmprMin = { bronce:5, plata:12, oro:25, platino:50 };
+
+  const deseado = {
+    bronce: (mix.bronce/totalMixPts)*puntosEquipoObjetivo,
+    plata: (mix.plata/totalMixPts)*puntosEquipoObjetivo,
+    oro: (mix.oro/totalMixPts)*puntosEquipoObjetivo,
+    platino: (mix.platino/totalMixPts)*puntosEquipoObjetivo
+  };
+
+  let cant = {
+    bronce: Math.max(0, Math.round(deseado.bronce/puntosPorEmprMin.bronce)),
+    plata: Math.max(0, Math.round(deseado.plata/puntosPorEmprMin.plata)),
+    oro: Math.max(0, Math.round(deseado.oro/puntosPorEmprMin.oro)),
+    platino: Math.max(0, Math.round(deseado.platino/puntosPorEmprMin.platino)),
+  };
+
+  let totalEmpr = cant.bronce+cant.plata+cant.oro+cant.platino;
+
+  const pts = {
+    bronce: cant.bronce * puntosPorEmprMin.bronce,
+    plata: cant.plata * puntosPorEmprMin.plata,
+    oro: cant.oro * puntosPorEmprMin.oro,
+    platino: cant.platino * puntosPorEmprMin.platino,
+  };
+  const totalPts = pts.bronce+pts.plata+pts.oro+pts.platino;
+
+  return { cant, pts, totalPts, totalEmpr };
+}
+
+function calcEmp(nivelKey, objetivo, precioPunto){
+  const cfg = nivelesConfig[nivelKey];
+  if (!cfg) return null;
+
+  const pctPers = (pctPersonalVenta[nivelKey]||0)/100;
+  const pctEq = pctEquipo[nivelKey] || {bronce:0,plata:0,oro:0,platino:0};
+  const ind = indicadoresPorNivel[nivelKey] || null;
+
+  // Emblemas: estructura realista + bonos para llegar al objetivo
+  if (cfg.tipo === "emblema" && ind){
+    let fracPersonal = Math.min(Number(cfg.personalFrac||0.05), 0.06);
+    if (window.__noPersonal) fracPersonal = 0;
+    const puntosTotal = Math.max(1, Math.round(ind.puntos));
+    const puntosPersonal = Math.max(0, Math.round(puntosTotal * fracPersonal));
+    const puntosEquipoObjetivo = Math.max(puntosTotal - puntosPersonal, 0);
+
+    const dist = distribuirEquipoDesdeIndicadores(nivelKey, puntosEquipoObjetivo) || { cant:{bronce:0,plata:0,oro:0,platino:0}, pts:{bronce:0,plata:0,oro:0,platino:0}, totalPts:0, totalEmpr:0 };
+
+    const ganPers = puntosPersonal * precioPunto * pctPers;
+    let ganEq = 0;
+    ganEq += dist.pts.bronce * precioPunto * (pctEq.bronce/100);
+    ganEq += dist.pts.plata  * precioPunto * (pctEq.plata/100);
+    ganEq += dist.pts.oro    * precioPunto * (pctEq.oro/100);
+    ganEq += dist.pts.platino* precioPunto * (pctEq.platino/100);
+
+    const bonoConquista = Number(cfg.bonoConquista||0);
+
+    const baseBonos = calcBonosDefaultModelo(nivelKey, precioPunto, ind);
+    const baseBonosTotal = (baseBonos.bonoN1||0) + (baseBonos.bonoN2||0);
+
+    const restante = Math.max(objetivo - (ganPers + ganEq + bonoConquista), 0);
+    const k = baseBonosTotal > 0 ? (restante / baseBonosTotal) : 0;
+
+    const sugerido = {
+      n1: ind.n1 || 0,
+      n2: ind.n2 || 0,
+      ptsN1: Math.max(0, Math.round((ind.ptsN1||0) * k)),
+      ptsN2: Math.max(0, Math.round((ind.ptsN2||0) * k)),
+    };
+    const bonos = calcBonosDefaultModelo(nivelKey, precioPunto, sugerido);
+
+    const ganTotal = ganPers + ganEq + bonoConquista + (bonos.bonoN1||0) + (bonos.bonoN2||0);
+
+    return {
+      objetivo,
+      gananciaTotal: ganTotal,
+      ventaPersonal: ganPers,
+      equipoDirecto: ganEq,
+      bonoConquista,
+      bonoN1: bonos.bonoN1||0,
+      bonoN2: bonos.bonoN2||0,
+      puntosPersonal,
+      puntosEquipo: dist.totalPts,
+      estructura: dist,
+      n1: bonos.n1Count||0,
+      n2: bonos.n2Count||0,
+    upgradeSuggest: (dist && dist.upgradeSuggest) ? true : false,
+    requeridoEquipo: (dist && typeof dist.requerido==='number') ? dist.requerido : null
+    };
+  }
+
+  // Empresarios / Mentores
+  let puntosTotalBase = ind?.puntos ?? Math.max(cfg.minTotalPts||100,100);
+
+  let fracPersonal = cfg.personalFrac ?? 0.15;
+  if (cfg.tipo==="mentor" || cfg.tipo==="emblema"){
+    fracPersonal = Math.min(fracPersonal, 0.06);
+  }
+  if (window.__noPersonal) fracPersonal = 0;
+
+  const puntosPersonalBase = Math.round(puntosTotalBase * fracPersonal);
+  const puntosEquipoBase = Math.max(puntosTotalBase - puntosPersonalBase, 0);
+
+  const distBase = distribuirEquipoDesdeIndicadores(nivelKey, puntosEquipoBase) || { cant:{bronce:0,plata:0,oro:0,platino:0}, pts:{bronce:0,plata:0,oro:0,platino:0}, totalPts:0, totalEmpr:0 };
+
+  const ganPersBase = puntosPersonalBase * precioPunto * pctPers;
+  let ganEqBase = 0;
+  ganEqBase += distBase.pts.bronce * precioPunto * (pctEq.bronce/100);
+  ganEqBase += distBase.pts.plata * precioPunto * (pctEq.plata/100);
+  ganEqBase += distBase.pts.oro * precioPunto * (pctEq.oro/100);
+  ganEqBase += distBase.pts.platino * precioPunto * (pctEq.platino/100);
+
+  const bonoConquista = cfg.bonoConquista || 0;
+  const bonosBase = (cfg.tipo==="mentor" || cfg.tipo==="emblema") ? calcBonosDefaultModelo(nivelKey, precioPunto, ind) : {bonoN1:0,bonoN2:0,n1Count:0,n2Count:0};
+
+  const ganTotalBase = ganPersBase + ganEqBase + bonoConquista + (bonosBase.bonoN1||0) + (bonosBase.bonoN2||0);
+
+  // Ajuste: escalar para que la ganancia total proyectada coincida con el objetivo (con corrección por redondeos)
+  let scale = (ganTotalBase > 0) ? (objetivo / ganTotalBase) : 1;
+
+  // Evitar escalas absurdas
+  scale = Math.min(Math.max(scale, (window.__allowDownscale ? 0.1 : 1)), 10);
+
+  // Refinamiento: 2 pasadas para corregir desvíos por redondeo
+  for (let i=0; i<2; i++){
+    const ptsTmp = Math.round(puntosTotalBase * scale);
+    const ptsPersTmp = Math.round(ptsTmp * fracPersonal);
+    const ptsEqTmp = Math.max(ptsTmp - ptsPersTmp, 0);
+    const distTmp = distribuirEquipoDesdeIndicadores(nivelKey, ptsEqTmp) || distBase;
+
+    const ganPersTmp = ptsPersTmp * precioPunto * pctPers;
+    let ganEqTmp = 0;
+    ganEqTmp += distTmp.pts.bronce * precioPunto * (pctEq.bronce/100);
+    ganEqTmp += distTmp.pts.plata  * precioPunto * (pctEq.plata/100);
+    ganEqTmp += distTmp.pts.oro    * precioPunto * (pctEq.oro/100);
+    ganEqTmp += distTmp.pts.platino* precioPunto * (pctEq.platino/100);
+
+    let bonosTmp = {bonoN1:0, bonoN2:0};
+    if (cfg.tipo==="mentor" || cfg.tipo==="emblema"){
+      const ind2 = indicadoresPorNivel[nivelKey] || {};
+      const sugeridoTmp = {
+        n1: ind2.n1 || 0,
+        n2: ind2.n2 || 0,
+        ptsN1: Math.round((ind2.ptsN1||0) * scale),
+        ptsN2: Math.round((ind2.ptsN2||0) * scale),
+      };
+      const b = calcBonosDefaultModelo(nivelKey, precioPunto, sugeridoTmp);
+      bonosTmp = { bonoN1:(b.bonoN1||0), bonoN2:(b.bonoN2||0) };
+    }
+    const ganTotalTmp = ganPersTmp + ganEqTmp + bonoConquista + (bonosTmp.bonoN1||0) + (bonosTmp.bonoN2||0);
+
+    if (ganTotalTmp > 0){
+      const corr = objetivo / ganTotalTmp;
+      scale = Math.min(Math.max(scale * corr, 0.1), 10);
+    }
+  }
+
+  const puntosTotal = Math.round(puntosTotalBase * scale);
+
+  const puntosPersonal = Math.round(puntosTotal * fracPersonal);
+  const puntosEquipo = Math.max(puntosTotal - puntosPersonal, 0);
+
+  const dist = distribuirEquipoDesdeIndicadores(nivelKey, puntosEquipo) || distBase;
+
+  const ganPers = puntosPersonal * precioPunto * pctPers;
+  let ganEq = 0;
+  ganEq += dist.pts.bronce * precioPunto * (pctEq.bronce/100);
+  ganEq += dist.pts.plata * precioPunto * (pctEq.plata/100);
+  ganEq += dist.pts.oro * precioPunto * (pctEq.oro/100);
+  ganEq += dist.pts.platino * precioPunto * (pctEq.platino/100);
+
+  let bonos = {bonoN1:0, bonoN2:0, n1Count:0, n2Count:0};
+  if (cfg.tipo==="mentor" || cfg.tipo==="emblema"){
+    const ind2 = indicadoresPorNivel[nivelKey] || {};
+    const sugerido = {
+      n1: ind2.n1 || 0,
+      n2: ind2.n2 || 0,
+      ptsN1: Math.round((ind2.ptsN1||0) * scale),
+      ptsN2: Math.round((ind2.ptsN2||0) * scale),
+    };
+    bonos = calcBonosDefaultModelo(nivelKey, precioPunto, sugerido);
+  }
+
+  const ganTotal = ganPers + ganEq + bonoConquista + (bonos.bonoN1||0) + (bonos.bonoN2||0);
+
+  return {
+    objetivo,
+    gananciaTotal: ganTotal,
+    ventaPersonal: ganPers,
+    equipoDirecto: ganEq,
+    bonoConquista,
+    bonoN1: bonos.bonoN1||0,
+    bonoN2: bonos.bonoN2||0,
+    puntosPersonal,
+    puntosEquipo: dist.totalPts,
+    estructura: dist,
+    n1: bonos.n1Count||0,
+    n2: bonos.n2Count||0,
+    ptsN1: bonos.ptsN1||0,
+    ptsN2: bonos.ptsN2||0,
+    upgradeSuggest: (dist && dist.upgradeSuggest) ? true : false,
+    requeridoEquipo: (dist && typeof dist.requerido==='number') ? dist.requerido : null
+  };
+}
+
+// ======= UI =======
+function computeAndRender(){
+  const precioPunto = Math.max(1, Number(state.precioPunto||DEFAULT_PRECIO_PUNTO));
+
+  const objetivoBase = promediosModelo[state.levelKey] || 0;
+  const objetivoModelo = Math.round(objetivoBase * state.mult);
+
+  const objetivo = (state.objetivoManual && state.objetivoManual > 0)
+    ? Math.round(state.objetivoManual)
+    : objetivoModelo;
+
+  // Permitir calcular objetivos por debajo del modelo (con advertencia),
+  // reduciendo la proyección aunque no cumpla indicadores mínimos del nivel.
+  const allowDownscale = (state.objetivoManual && state.objetivoManual > 0 && state.objetivoManual < objetivoModelo);
+  window.__allowDownscale = !!allowDownscale;
+
+  // Opción: calcular sin venta personal (solo Empresario / Mentor / Emblema)
+  const canNoPersonal = (state.catKey === "emp" || state.catKey === "ment" || state.catKey === "emb");
+  const btnNoPers = document.getElementById("btnNoPersonal");
+  const btnNoPersState = document.getElementById("btnNoPersonalState");
+
+  if (btnNoPers){
+    btnNoPers.classList.toggle("hidden", !canNoPersonal);
+    if (!canNoPersonal){
+      state.noPersonal = false;
+    }
+    btnNoPers.classList.toggle("on", !!state.noPersonal);
+  }
+  if (btnNoPersState){
+    btnNoPersState.textContent = state.noPersonal ? "ON" : "OFF";
+  }
+
+  window.__noPersonal = (canNoPersonal && !!state.noPersonal);
+
+  // ⚠️ Advertencia si el objetivo ingresado es menor al mínimo del modelo para este nivel
+  const warnEl = document.getElementById("demoWarn");
+  const objetivoIngresado = (state.objetivoManual && state.objetivoManual > 0) ? Math.round(state.objetivoManual) : 0;
+  const minModelo = objetivoModelo;
+
+  if (warnEl){
+    if (objetivoIngresado > 0 && objetivoIngresado < minModelo){
+      warnEl.classList.remove("hidden");
+      warnEl.textContent =
+        `Tu objetivo (${formatoMoneda(objetivoIngresado)}) es menor al mínimo del modelo para este nivel (${formatoMoneda(minModelo)}). ` +
+        `Con los indicadores mínimos, la proyección supera tu objetivo. ` +
+        `Si querés ganar ${formatoMoneda(objetivoIngresado)}, no alcanzarías los indicadores mínimos de desempeño de este nivel.`;
+    }else{
+      warnEl.classList.add("hidden");
+      warnEl.textContent = "";
+    }
+  }
+
+
+  let res = null;
+  if (state.levelKey.startsWith("empr_")){
+    res = calcEmpr(state.levelKey, objetivo, precioPunto);
+  }else{
+    res = calcEmp(state.levelKey, objetivo, precioPunto);
+  }
+  if (!res) return;
+
+  
+const titulo = demoNombreNivel(state.levelKey);
+const icon = NIVEL_ICONOS[state.levelKey] || "";
+const ley = NIVEL_LEYENDAS[state.levelKey] || "";
+document.getElementById("demoNivel").innerHTML =
+  (icon ? `<img src="${icon}" style="height:22px;vertical-align:middle;margin-right:6px">` : "") +
+  titulo +
+  (ley ? `<div class="hint" style="margin-top:6px">${ley}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Modelo Empresarial -->
+  <div id="modalModelo" class="modal hidden">
+    <div class="box">
+      <div class="head">
+        <div class="h">Modelo Empresarial Bagués</div>
+        <button class="iconBtn" data-close="modalModelo">Cerrar</button>
+      </div>
+      <iframe src="Modelo Empresarial Bagués - Plan de negocios.pdf"></iframe>
+    </div>
+  </div>
+
+  ` : "");
+
+  const elObj = document.getElementById("demoObjetivo");
+  if (elObj) elObj.textContent = formatoMoneda(objetivo);
+
+  const copy = document.getElementById("demoCopy");
+  if (copy) copy.textContent = "";
+
+  animateNumber("demoTotal", res.gananciaTotal);
+
+  // ✅ Leyenda corta debajo del monto grande
+
+  setMoney("vPersonal", res.ventaPersonal);
+  setMoney("vEquipo", res.equipoDirecto);
+  setMoney("vConquista", res.bonoConquista);
+  setMoney("vN1", res.bonoN1);
+  setMoney("vN2", res.bonoN2);
+
+  setMoney("vN1", res.bonoN1);
+  setMoney("vN2", res.bonoN2);
+
+  
+  // Puntos usados para calcular Bono N1/N2 (solo Mentores y Emblemas)
+  const ptsN1El = document.getElementById("ptsN1");
+  const ptsN2El = document.getElementById("ptsN2");
+  const showPts = (state.catKey === "ment" || state.catKey === "emb");
+
+  if (ptsN1El){
+    ptsN1El.style.display = showPts ? "block" : "none";
+    ptsN1El.textContent = showPts ? (`Puntos calculados N1: ${(res.ptsN1||0).toLocaleString("es-AR")} pts`) : "";
+  }
+  if (ptsN2El){
+    ptsN2El.style.display = showPts ? "block" : "none";
+    ptsN2El.textContent = showPts ? (`Puntos calculados N2: ${(res.ptsN2||0).toLocaleString("es-AR")} pts`) : "";
+  }
+document.getElementById("kN1").textContent = "Bono N1" + ((res.n1>0) ? (" (Empresarios N1: "+res.n1+")") : "");
+  document.getElementById("kN2").textContent = "Bono N2" + ((res.n2>0) ? (" (Empresarios N2: "+res.n2+")") : "");
+
+  // Texto explicativo de bonos (solo Mentores y Emblemas)
+  const showBonoTxt = (state.catKey === "ment" || state.catKey === "emb");
+  const tN1 = document.getElementById("txtN1");
+  const tN2 = document.getElementById("txtN2");
+  if (tN1) tN1.style.display = showBonoTxt ? "block" : "none";
+  if (tN2) tN2.style.display = showBonoTxt ? "block" : "none";
+
+
+  // Cómo se logra
+  const como = document.getElementById("demoComo");
+  if (state.levelKey.startsWith("empr_")){
+    let s = "<b>Cómo se logra:</b> ";
+    s += "Venta personal · " + res.puntosPersonal + " pts";
+    if (res.estructura && (res.puntosEquipo||0) > 0){
+      const totalEmpr = res.estructura.totalEmpr ?? 0;
+      s += " · Equipo directo · " + (res.puntosEquipo||0) + " pts";
+      if (totalEmpr>0) s += " · Total emprendedores: " + totalEmpr;
+    }
+    como.innerHTML = s;
+  } else {
+    const totalEmpr = res.estructura?.totalEmpr ?? 0;
+    const platinos = res.estructura?.cant?.platino ?? 0;
+
+    let s = "<b>Cómo se logra:</b> ";
+    s += "Venta personal · " + res.puntosPersonal + " pts";
+    s += " · Equipo directo · " + (res.puntosEquipo||0) + " pts";
+    if (totalEmpr>0) s += " · Total emprendedores: " + totalEmpr;
+    if (totalEmpr>0) s += " · Platinos: " + platinos;
+    como.innerHTML = s;
+    
+  }
+
+  renderEstructura(res.estructura, state.levelKey);
+}
+
+function demoNombreNivel(k){
+  const map = {
+    empr_bronce:"Emprendedor Bronce",
+    empr_plata:"Emprendedor Plata",
+    empr_oro:"Emprendedor Oro",
+    empr_platino:"Emprendedor Platino",
+  };
+  if (map[k]) return map[k];
+  const cfg = nivelesConfig[k];
+  return cfg?.nombre || k;
+}
+
+function setMoney(id, v){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const target = el.querySelector("[data-money]") || el;
+  target.textContent = formatoMoneda(v);
+}
+
+// ✅ Estructura: empr_platino (2), empresarios (resumen), ment/emb (completa)
+function renderEstructura(est, levelKey){
+  const box = document.getElementById("demoEstructura");
+
+  if (levelKey === "empr_platino"){
+    if (est && est.cant){
+      const c = est.cant;
+      const total = est.totalEmpr || (c.bronce+c.plata+c.oro+c.platino);
+      box.innerHTML = `
+        <div class="est-title">Estructura sugerida</div>
+        <div class="est-row">• ${c.plata||0} Emprendedores Plata</div>
+        <div class="est-total">TOTAL: ${total} emprendedores</div>
+        ${est.upgradeSuggest ? `<div class="est-warn">Superaste el máximo de 5 Emprendedores. Sugerencia: crecer a <b>Empresario</b> para alcanzar ese objetivo.</div>` : ``}
+      `;
+      return;
+    }
+    box.innerHTML = `
+      <div class="est-title">Estructura sugerida</div>
+      <div class="est-row">• 2 Emprendedores Plata (sugeridos)</div>
+      <div class="est-total">TOTAL: 2 emprendedores</div>
+    `;
+    return;
+  }
+
+  if (!est || !est.cant){
+    box.innerHTML = "Estructura sugerida: <span class='muted2'>—</span>";
+    return;
+  }
+
+  const c = est.cant;
+  const total = est.totalEmpr || (c.bronce+c.plata+c.oro+c.platino);
+  const platinos = c.platino || 0;
+
+  // Empresarios / Mentores / Emblemas: solo total + platinos (platinos es subconjunto del total)
+  if (levelKey.startsWith("emp_") || levelKey.startsWith("ment_") || levelKey.startsWith("emb_")){
+    box.innerHTML = `
+      <div class="est-title">Estructura sugerida</div>
+      <div class="est-row">• Emprendedores totales: ${total}</div>
+      <div class="est-row">• Emprendedores Platino: ${platinos}</div>
+      <div class="est-total">TOTAL: ${total} emprendedores</div>
+    `;
+    return;
+  }
+
+  // Emprendedores (excepto Emprendedor Platino): completa
+  box.innerHTML = `
+    <div class="est-title">Estructura sugerida</div>
+    <div class="est-row">• ${c.bronce||0} Emprendedores Bronce</div>
+    <div class="est-row">• ${c.plata||0} Emprendedores Plata</div>
+    <div class="est-row">• ${c.oro||0} Emprendedores Oro</div>
+    <div class="est-row">• ${c.platino||0} Emprendedores Platino</div>
+    <div class="est-total">TOTAL: ${total} emprendedores</div>
+  `;
+}
+
+function setActiveButtons(){
+  document.querySelectorAll("[data-cat]").forEach(b=>{
+    b.classList.toggle("active", b.getAttribute("data-cat")===state.catKey);
+  });
+  document.querySelectorAll("[data-level]").forEach(b=>{
+    b.classList.toggle("active", b.getAttribute("data-level")===state.levelKey);
+  });
+}
+
+function buildLevelPills(){
+  const cat = DEMO_CATEGORIES.find(x=>x.key===state.catKey);
+  const cont = document.getElementById("demoLevels");
+  cont.innerHTML = "";
+  cat.levels.forEach(([k,label])=>{
+    const btn = document.createElement("button");
+    btn.className = "pill2";
+    btn.setAttribute("data-level", k);
+    btn.textContent = label;
+    btn.onclick = ()=>{
+      state.levelKey = k;
+      setActiveButtons();
+      computeAndRender();
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function setCategory(catKey){
+  state.catKey = catKey;
+  if (catKey==="empr") state.levelKey = "empr_bronce";
+  if (catKey==="emp") state.levelKey = "emp_bronce";
+  if (catKey==="ment") state.levelKey = "ment_plata";
+  if (catKey==="emb") state.levelKey = "emb_oro";
+  buildLevelPills();
+  setActiveButtons();
+  computeAndRender();
+}
+
+
+function animateNumber(id, value){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = Number(el.getAttribute("data-val")||0);
+  const end = Math.round(Number(value||0));
+  el.setAttribute("data-val", String(end));
+  const dur = 600;
+  const t0 = performance.now();
+  function tick(t){
+    const p = Math.min(1, (t-t0)/dur);
+    const cur = Math.round(start + (end-start)*p);
+    el.textContent = formatoMoneda(cur);
+    if (p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
+function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+
+function wireButtons(){
+  document.querySelectorAll("[data-cat]").forEach(b=>{
+    b.onclick = ()=> setCategory(b.getAttribute("data-cat"));
+  });
+
+  document.getElementById("btnModelo").onclick = ()=> openModal("modalModelo");
+
+  document.querySelectorAll("[data-close]").forEach(b=>{
+    b.onclick = ()=> closeModal(b.getAttribute("data-close"));
+  });
+
+  // Inputs
+  const inpObj = document.getElementById("inpObjetivo");
+  const inpPP  = document.getElementById("inpPrecioPunto");
+  const btnReset = document.getElementById("btnResetObjetivo");
+
+  inpPP.value = String(state.precioPunto);
+
+  inpObj.addEventListener("input", ()=>{
+    const v = parseNumeroInput(inpObj.value);
+    state.objetivoManual = v > 0 ? v : 0;
+    computeAndRender();
+  });
+
+  inpPP.addEventListener("input", ()=>{
+    const v = parseNumeroInput(inpPP.value);
+    state.precioPunto = v > 0 ? v : DEFAULT_PRECIO_PUNTO;
+    computeAndRender();
+  });
+
+  btnReset.addEventListener("click", ()=>{
+    state.objetivoManual = 0;
+    inpObj.value = "";
+    computeAndRender();
+  });
+
+  // Toggle: sin venta personal (solo Empresario / Mentor / Emblema)
+  const btnNoPersonal = document.getElementById("btnNoPersonal");
+  if (btnNoPersonal){
+    btnNoPersonal.addEventListener("click", ()=>{
+      const canNoPersonal = (state.catKey === "emp" || state.catKey === "ment" || state.catKey === "emb");
+      if (!canNoPersonal) return;
+      state.noPersonal = !state.noPersonal;
+      computeAndRender();
+    });
+  }
+
+  buildLevelPills();
+  setActiveButtons();
+  computeAndRender();
+}
+
+document.addEventListener("DOMContentLoaded", wireButtons);
+
+// Clean mode (hide top bar) for LED: add ?clean=1
+(function(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("clean") === "1") document.body.classList.add("clean");
+  }catch(e){}
+})();
+  
+</script>
+</body>
+</html>
